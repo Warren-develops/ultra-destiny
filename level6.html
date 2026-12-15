@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTRA DESTINY — LEVEL 6</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/game-ui.css">
+<link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+<div id="game-container"></div>
+<div class="ud-vignette"></div>
+<div class="ud-low-hp" id="udLowHp" style="display:none"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+<script src="js/progression.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/player.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/powers.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+
+<script>
+(function() {
+  const LEVEL = 6;
+  let game = null;
+  function start() {
+    if (game) { game.dispose(); game = null; }
+    game = new UDGame(LEVEL);
+    game.init();
+  }
+  const lowHp = document.getElementById('udLowHp');
+  function boot() {
+    if (typeof THREE === 'undefined' || typeof UDEngine === 'undefined') { setTimeout(boot, 50); return; }
+    start();
+    setInterval(() => { if (game && game.player) { const r = game.player.health / game.player.maxHealth; lowHp.style.display = r < 0.3 && r > 0 ? 'block' : 'none'; } }, 300);
+  }
+  boot();
+  window.addEventListener('beforeunload', () => { if (game) game.dispose(); });
+})();
+</script>
+</body>
+</html>

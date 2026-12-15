@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTRA DESTINY</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/game-ui.css">
+<link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+<div id="menu-container"></div>
+<div class="ud-menu-vignette"></div>
+<div class="ud-menu-content" id="menuRoot">
+  <div class="ud-logo ud-title-enter">ULTRA DESTINY</div>
+  <div class="ud-logo-sub ud-title-enter" style="animation-delay:0.2s">A 3D ACTION RPG</div>
+  <div class="ud-menu-buttons" id="menuButtons"></div>
+  <div class="ud-menu-footer">Built with Three.js · Web Audio API · LocalStorage</div>
+</div>
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+<!-- Game modules -->
+<script src="js/progression.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/powers.js"></script>
+
+<script>
+// Main menu logic
+(function() {
+  const progression = new UDProgression();
+  const audio = new UDAudio();
+
+  // --- Build menu 3D background ---
+  const container = document.getElementById('menu-container');
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0a0e18, 20, 80);
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 200);
+  camera.position.set(0, 6, 14);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  container.appendChild(renderer.domElement);
+
+  // lights
+  scene.add(new THREE.HemisphereLight(0x4466aa, 0x110818, 0.4));
+  const key = new THREE.DirectionalLight(0xffcc88, 1.2);
+  key.position.set(8, 14, 6); key.castShadow = true;
+  scene.add(key);
+  const rim = new THREE.PointLight(0xff4422, 2, 40); rim.position.set(-6, 4, -8); scene.add(rim);
+  const rim2 = new THREE.PointLight(0x4488ff, 2, 40); rim2.position.set(8, 4, -8); scene.add(rim2);
+
+  // bloom
+  let composer = null;
+  if (typeof THREE.EffectComposer !== 'undefined') {
+    composer = new THREE.EffectComposer(renderer);
+    composer.addPass(new THREE.RenderPass(scene, camera));
+    const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.8, 0.6, 0.2);
+    composer.addPass(bloom);
+  }
+
+  // ground
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x1a1428, roughness: 0.9, metalness: 0.2 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), groundMat);
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
+  scene.add(ground);
+
+  // grid glow
+  const grid = new THREE.GridHelper(120, 60, 0x6655aa, 0x332244);
+  grid.material.opacity = 0.4; grid.material.transparent = true;
+  scene.add(grid);
+
+  // player character (heroic pose)
+  const hero = UDAssets.buildHumanoid({ armorBase: '#38507a', armorAccent: '#d8b06a', glow: '#ffcc66' });
+  hero.position.set(0, 0, 0);
+  scene.add(hero);
+
+  // boss silhouette (Astrax-like)
+  const boss = UDAssets.bossBuilders[7]();
+  boss.scale.setScalar(1.4);
+  boss.position.set(0, 0, -18);
+  scene.add(boss);
+
+  // floating particles
+  const partGeo = new THREE.BufferGeometry();
+  const partCount = 200;
+  const partPos = new Float32Array(partCount * 3);
+  for (let i = 0; i < partCount; i++) {
+    partPos[i*3] = (Math.random()-0.5)*60;
+    partPos[i*3+1] = Math.random()*20;
+    partPos[i*3+2] = (Math.random()-0.5)*60 - 5;
+  }
+  partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+  const partMat = new THREE.PointsMaterial({ color: 0xffcc88, size: 0.2, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
+  const parts = new THREE.Points(partGeo, partMat);
+  scene.add(parts);
+
+  // animate
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = 0.016;
+    t += dt;
+    // hero idle breathing + slow rotate
+    hero.rotation.y = Math.sin(t * 0.3) * 0.4;
+    const b = hero.userData.bones;
+    if (b) {
+      b.chest.position.y = 0.35 + Math.sin(t*2)*0.04;
+      b.armR.rotation.z = 0.12 + Math.sin(t*2)*0.03;
+      b.armL.rotation.z = -0.12 - Math.sin(t*2)*0.03;
+      b.head.rotation.y = Math.sin(t*0.6)*0.1;
+    }
+    // boss menacing rotate
+    boss.rotation.y += dt * 0.15;
+    if (boss.userData.bones) {
+      const bb = boss.userData.bones;
+      if (bb.orbit) bb.orbit.rotation.y += dt * 1.5;
+      if (bb.core) bb.core.scale.setScalar(1 + Math.sin(t*3)*0.15);
+      if (bb.armR) bb.armR.rotation.x = Math.sin(t*1.2)*0.2;
+      if (bb.armL) bb.armL.rotation.x = -Math.sin(t*1.2)*0.2;
+    }
+    // particles drift
+    const pa = partGeo.attributes.position;
+    for (let i = 0; i < partCount; i++) {
+      pa.array[i*3+1] += dt * 0.5;
+      if (pa.array[i*3+1] > 20) pa.array[i*3+1] = 0;
+    }
+    pa.needsUpdate = true;
+    // camera slow orbit
+    camera.position.x = Math.sin(t * 0.15) * 3;
+    camera.lookAt(0, 2.5, -4);
+
+    if (composer) composer.render(); else renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // --- Menu buttons ---
+  const root = document.getElementById('menuButtons');
+  function btn(label, cls, onClick) {
+    const b = document.createElement('button');
+    b.className = 'ud-btn ud-btn-stagger ' + (cls||'');
+    b.textContent = label;
+    b.style.animationDelay = (0.3 + root.children.length * 0.08) + 's';
+    b.addEventListener('mouseenter', () => audio.play('uiHover'));
+    b.addEventListener('click', () => { audio.init(); audio.resume(); audio.play('uiClick'); onClick(); });
+    root.appendChild(b);
+    return b;
+  }
+
+  const hasProgress = progression.data.maxLevelReached > 1 || progression.data.playerLevel > 1;
+
+  btn('PLAY', 'ud-btn-primary', () => { window.location.href = 'level1.html'; });
+  if (hasProgress) btn('CONTINUE', '', () => {
+    const lvl = progression.data.maxLevelReached;
+    window.location.href = 'level' + lvl + '.html';
+  });
+  btn('LEVEL SELECT', '', () => showLevelSelect());
+  btn('POWERS', '', () => showPowersCollection());
+  btn('SETTINGS', '', () => showSettings());
+  btn('CREDITS', '', () => showCredits());
+
+  // start menu music on first interaction
+  let musicStarted = false;
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    audio.init(); audio.resume();
+    audio.startMusic('menu');
+    applyVolumes();
+  }
+  document.body.addEventListener('click', startMusic, { once: true });
+  document.body.addEventListener('mousemove', startMusic, { once: true });
+
+  function applyVolumes() {
+    audio.setVolume('music', progression.getSetting('music'));
+    audio.setVolume('sfx', progression.getSetting('sfx'));
+    audio.setVolume('ambient', progression.getSetting('ambient'));
+  }
+
+  // --- Submenu helpers ---
+  function submenu(title, buildContent) {
+    audio.play('uiClick');
+    const panel = document.createElement('div');
+    panel.className = 'ud-submenu';
+    panel.innerHTML = `<button class="ud-submenu-close">×</button><h2 class="ud-submenu-title">${title}</h2><div class="ud-submenu-body"></div>`;
+    document.body.appendChild(panel);
+    panel.querySelector('.ud-submenu-close').addEventListener('click', () => { audio.play('uiClick'); panel.remove(); });
+    buildContent(panel.querySelector('.ud-submenu-body'));
+    return panel;
+  }
+
+  function showLevelSelect() {
+    submenu('Level Selection', (body) => {
+      const grid = document.createElement('div');
+      grid.className = 'ud-level-grid';
+      const infos = [
+        { n:1, name:'The Forgotten Kingdom', boss:'The Fallen Guardian' },
+        { n:2, name:'The Inferno Realm', boss:'Ignaroth, Flame Titan' },
+        { n:3, name:'The Frozen Abyss', boss:'Cryon, Eternal Frost' },
+        { n:4, name:'The Shadow Dimension', boss:'Vorthak, Void Emperor' },
+        { n:5, name:'The Storm Kingdom', boss:'Raijin, Storm Colossus' },
+        { n:6, name:'The Celestial Domain', boss:'Seraphiel, Divine Destroyer' },
+        { n:7, name:'The End of Destiny', boss:'ASTRAX, Destiny Devourer' }
+      ];
+      infos.forEach(info => {
+        const unlocked = progression.isLevelUnlocked(info.n);
+        const card = document.createElement('div');
+        card.className = 'ud-level-card' + (unlocked ? '' : ' locked');
+        card.innerHTML = `
+          <div class="ud-level-card-num">LEVEL ${info.n}</div>
+          <div class="ud-level-card-name">${info.name}</div>
+          <div class="ud-level-card-boss">Boss: ${info.boss}</div>
+          ${unlocked ? '' : '<div class="ud-lock-icon">🔒</div>'}
+        `;
+        if (unlocked) card.addEventListener('click', () => { audio.play('uiClick'); window.location.href = 'level' + info.n + '.html'; });
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+    });
+  }
+
+  function showPowersCollection() {
+    submenu('Powers Collection', (body) => {
+      const grid = document.createElement('div');
+      grid.className = 'ud-powers-grid';
+      UDPOWERS.forEach(p => {
+        const unlocked = progression.isPowerUnlocked(p.id);
+        const equipped = progression.getEquippedPower() === p.id;
+        const card = document.createElement('div');
+        card.className = 'ud-power-card' + (unlocked ? '' : ' locked') + (equipped ? ' equipped' : '');
+        card.style.borderColor = unlocked ? p.color : '';
+        let movesHtml = '';
+        p.abilities.forEach((ab, i) => {
+          const upg = progression.getUpgrade(p.id, i);
+          movesHtml += `<div class="ud-power-card-move">${i+1}. ${ab.name} ${ab.ult?'★':''} <span style="opacity:0.6">· Lv ${upg}</span></div>`;
+        });
+        card.innerHTML = `
+          <div class="ud-power-card-status">${equipped?'EQUIPPED':unlocked?'OWNED':'LOCKED'}</div>
+          <div class="ud-power-card-name" style="color:${p.color}">${p.name}</div>
+          <div class="ud-power-card-element">Element: ${p.element}</div>
+          <div class="ud-power-card-moves">${movesHtml}</div>
+        `;
+        if (unlocked) {
+          card.addEventListener('click', () => {
+            progression.setEquippedPower(p.id);
+            audio.play('uiClick');
+            body.querySelectorAll('.ud-power-card').forEach(c => c.classList.remove('equipped'));
+            card.classList.add('equipped');
+            card.querySelector('.ud-power-card-status').textContent = 'EQUIPPED';
+          });
+        }
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+    });
+  }
+
+  function showSettings() {
+    submenu('Settings', (body) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'ud-settings';
+      const rows = [
+        { k:'music', label:'Music Volume' },
+        { k:'sfx', label:'Sound Effects' },
+        { k:'ambient', label:'Ambient Audio' }
+      ];
+      rows.forEach(r => {
+        const v = progression.getSetting(r.k);
+        const row = document.createElement('div');
+        row.className = 'ud-setting-row';
+        row.innerHTML = `<div class="ud-setting-label">${r.label}</div><input type="range" class="ud-slider" min="0" max="1" step="0.05" value="${v}"><div class="ud-setting-value">${Math.round(v*100)}%</div>`;
+        const slider = row.querySelector('.ud-slider');
+        const val = row.querySelector('.ud-setting-value');
+        slider.addEventListener('input', () => {
+          const nv = parseFloat(slider.value);
+          progression.setSetting(r.k, nv);
+          val.textContent = Math.round(nv*100) + '%';
+          audio.init(); audio.resume();
+          audio.setVolume(r.k, nv);
+        });
+        wrap.appendChild(row);
+      });
+      // reset button
+      const reset = document.createElement('button');
+      reset.className = 'ud-btn ud-btn-primary';
+      reset.textContent = 'Reset Progress';
+      reset.style.marginTop = '20px';
+      reset.addEventListener('click', () => {
+        if (confirm('Reset all progress? This cannot be undone.')) {
+          progression.reset();
+          audio.play('uiClick');
+          alert('Progress reset.');
+        }
+      });
+      wrap.appendChild(reset);
+      body.appendChild(wrap);
+    });
+  }
+
+  function showCredits() {
+    submenu('Credits', (body) => {
+      const c = document.createElement('div');
+      c.className = 'ud-credits';
+      c.innerHTML = `
+        <h3>ULTRA DESTINY</h3>
+        <p>A browser-based 3D action RPG.</p>
+        <p>Engine: Three.js (r128) with WebGL.</p>
+        <p>Audio: Web Audio API synthesis (original).</p>
+        <p>Models: Procedurally generated humanoid & creature rigs.</p>
+        <p>Post-processing: UnrealBloomPass for cinematic glow.</p>
+        <p>Save system: LocalStorage.</p>
+        <p style="margin-top:20px;opacity:0.6">Thank you for playing.</p>
+      `;
+      body.appendChild(c);
+    });
+  }
+
+  // expose for asset reference
+  window.UDPOWERS = UDPOWERS;
+})();
+</script>
+</body>
+</html>
