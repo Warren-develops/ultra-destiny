@@ -1,0 +1,241 @@
+/* game-ui.css — In-game HUD: boss bar, player panel, ability bar, notifications */
+.ud-hud {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  font-family: 'Rajdhani', sans-serif;
+}
+
+/* Boss health bar (top) */
+.ud-boss-bar {
+  position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
+  width: min(720px, 90vw);
+  text-align: center;
+}
+.ud-boss-name {
+  font-family: 'Cinzel', serif; font-weight: 700;
+  font-size: 24px; color: #ff4444;
+  text-shadow: 0 0 16px rgba(255,40,40,0.8), 0 2px 4px rgba(0,0,0,0.9);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.ud-boss-track {
+  height: 22px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.85), rgba(20,0,0,0.85));
+  border: 2px solid rgba(255,60,60,0.7);
+  box-shadow: 0 0 20px rgba(255,40,40,0.4), inset 0 0 12px rgba(0,0,0,0.6);
+  position: relative;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  overflow: hidden;
+}
+.ud-boss-fill {
+  height: 100%; width: 100%;
+  background: linear-gradient(180deg, #ff6060, #b01020 60%, #600008);
+  box-shadow: 0 0 16px rgba(255,40,40,0.6);
+  transition: width 0.35s cubic-bezier(0.2,0.8,0.3,1);
+  position: relative;
+}
+.ud-boss-fill::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: ud-shimmer 2s linear infinite;
+}
+@keyframes ud-shimmer { 0% { transform: translateX(-100%);} 100% { transform: translateX(100%);} }
+.ud-boss-meta {
+  margin-top: 4px; font-size: 13px; color: #ffaaaa; letter-spacing: 0.1em;
+}
+
+/* Player panel (bottom left) */
+.ud-player-panel {
+  position: absolute; bottom: 24px; left: 24px;
+  width: 320px;
+  background: var(--ud-panel);
+  border: 1px solid var(--ud-border);
+  padding: 14px 16px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+.ud-stat-line {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-bottom: 8px;
+}
+.ud-stat-label {
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: 13px;
+  color: var(--ud-gold); letter-spacing: 0.1em;
+}
+.ud-stat-val {
+  font-size: 18px; font-weight: 700; color: #fff;
+}
+.ud-bar-wrap {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+}
+.ud-bar-label {
+  font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700;
+  color: var(--ud-gold); width: 26px; letter-spacing: 0.05em;
+}
+.ud-bar {
+  flex: 1; height: 14px;
+  background: rgba(0,0,0,0.6);
+  border: 1px solid rgba(255,255,255,0.15);
+  overflow: hidden;
+  position: relative;
+}
+.ud-bar-fill {
+  height: 100%; width: 100%;
+  transition: width 0.2s ease;
+}
+.ud-hp .ud-bar-fill { background: linear-gradient(180deg, #ff6060, #b01818); box-shadow: 0 0 8px rgba(255,40,40,0.5); }
+.ud-en .ud-bar-fill { background: linear-gradient(180deg, #60aaff, #1850b0); box-shadow: 0 0 8px rgba(60,120,255,0.5); }
+.ud-xp .ud-bar-fill { background: linear-gradient(180deg, #d8c060, #886818); box-shadow: 0 0 8px rgba(216,176,106,0.5); }
+
+/* Ability panel (bottom right) */
+.ud-ability-panel {
+  position: absolute; bottom: 24px; right: 24px;
+  background: var(--ud-panel);
+  border: 1px solid var(--ud-border);
+  padding: 10px 12px;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+}
+.ud-equipped-power {
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: 14px;
+  text-align: center; margin-bottom: 8px;
+  letter-spacing: 0.15em; text-shadow: 0 0 10px currentColor;
+}
+.ud-ability-icons {
+  display: flex; gap: 8px;
+}
+.ud-ability-icon {
+  width: 62px; height: 78px;
+  background: linear-gradient(180deg, rgba(40,50,80,0.85), rgba(10,14,24,0.95));
+  border: 2px solid var(--ab-color, var(--ud-border));
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  box-shadow: 0 0 8px var(--ab-color, transparent);
+  transition: all 0.15s;
+  overflow: hidden;
+}
+.ud-ability-icon.flash {
+  animation: ud-ability-flash 0.25s ease;
+}
+@keyframes ud-ability-flash {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); box-shadow: 0 0 24px var(--ab-color); }
+  100% { transform: scale(1); }
+}
+.ud-ability-key {
+  position: absolute; top: 2px; left: 4px;
+  font-size: 11px; font-weight: 700; color: var(--ab-color);
+  font-family: 'Cinzel', serif;
+}
+.ud-ability-name {
+  font-size: 10px; font-weight: 600; color: #fff;
+  padding: 0 2px; line-height: 1.1; margin-top: 8px;
+}
+.ud-ability-cost {
+  font-size: 9px; color: #88aaff; margin-top: 2px;
+}
+.ud-ability-cd {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 0%;
+  background: rgba(0,0,0,0.7);
+  color: #fff; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  transition: height 0.1s linear;
+}
+.ud-ability-ult {
+  position: absolute; top: 2px; right: 4px;
+  font-size: 9px; font-weight: 700; color: var(--ud-gold);
+  letter-spacing: 0.05em;
+}
+
+/* Quest objective */
+.ud-quest {
+  position: absolute; top: 100px; right: 24px;
+  background: var(--ud-panel);
+  border-left: 3px solid var(--ud-gold);
+  padding: 8px 14px;
+  font-size: 14px; color: var(--ud-text);
+  max-width: 280px;
+}
+.ud-quest::before {
+  content: 'OBJECTIVE'; display: block;
+  font-family: 'Cinzel', serif; font-size: 10px; color: var(--ud-gold);
+  letter-spacing: 0.15em; margin-bottom: 2px;
+}
+
+/* Notifications */
+.ud-notifications {
+  position: absolute; top: 140px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none;
+}
+.ud-notification {
+  background: var(--ud-panel);
+  border: 1px solid var(--ud-border);
+  padding: 10px 24px;
+  font-size: 16px; color: var(--ud-gold);
+  letter-spacing: 0.08em;
+  text-align: center;
+  animation: ud-notif-in 0.3s ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+}
+.ud-notification.fade { animation: ud-notif-out 0.5s ease forwards; }
+@keyframes ud-notif-in { from { opacity: 0; transform: translateY(-12px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes ud-notif-out { to { opacity: 0; transform: translateY(-12px);} }
+
+/* Target indicator */
+.ud-target-indicator {
+  position: absolute;
+  width: 80px; height: 80px;
+  border: 2px solid #ff4040;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: none;
+  box-shadow: 0 0 16px rgba(255,40,40,0.6), inset 0 0 16px rgba(255,40,40,0.3);
+  animation: ud-target-pulse 1s ease-in-out infinite;
+}
+.ud-target-indicator::before, .ud-target-indicator::after {
+  content: ''; position: absolute; background: #ff4040;
+}
+.ud-target-indicator::before { top: -6px; left: 50%; transform: translateX(-50%); width: 2px; height: 12px; }
+.ud-target-indicator::after { bottom: -6px; left: 50%; transform: translateX(-50%); width: 2px; height: 12px; }
+@keyframes ud-target-pulse { 0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.9;} 50% { transform: translate(-50%,-50%) scale(1.1); opacity: 1;} }
+
+/* Damage numbers */
+.damage-number {
+  position: absolute;
+  font-family: 'Cinzel', serif; font-weight: 900;
+  font-size: 22px;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 8px rgba(255,255,255,0.4);
+  pointer-events: none;
+  z-index: 200;
+  transform: translate(-50%, -50%);
+}
+.damage-number.crit {
+  font-size: 32px; color: #ffcc44;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 16px rgba(255,200,60,0.9);
+}
+
+/* Controls hint */
+.ud-controls-hint {
+  position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: var(--ud-text); opacity: 0.4;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* Crosshair */
+.ud-crosshair {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 24px; height: 24px;
+  pointer-events: none;
+  opacity: 0.6;
+}
+.ud-crosshair::before, .ud-crosshair::after {
+  content: ''; position: absolute; background: var(--ud-gold);
+}
+.ud-crosshair::before { top: 50%; left: 0; right: 0; height: 2px; transform: translateY(-50%); }
+.ud-crosshair::after { left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); }

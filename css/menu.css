@@ -1,0 +1,183 @@
+/* menu.css — Main menu, level select, powers collection, settings, credits */
+.ud-menu-bg {
+  position: absolute; inset: 0;
+  z-index: 0;
+}
+.ud-menu-vignette {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.85) 100%);
+  z-index: 1; pointer-events: none;
+}
+.ud-menu-content {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 2;
+}
+.ud-logo {
+  font-family: 'Cinzel', serif; font-weight: 900;
+  font-size: 96px; letter-spacing: 0.18em;
+  background: linear-gradient(180deg, #fff 0%, var(--ud-gold) 50%, #8a6020 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 60px rgba(216,176,106,0.4);
+  margin-bottom: 6px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 24px rgba(216,176,106,0.5));
+}
+.ud-logo-sub {
+  font-family: 'Cinzel', serif; font-weight: 500;
+  font-size: 18px; letter-spacing: 0.5em;
+  color: var(--ud-gold); opacity: 0.8;
+  margin-bottom: 48px;
+  text-align: center;
+}
+.ud-menu-buttons {
+  display: flex; flex-direction: column; gap: 14px; align-items: center;
+}
+.ud-menu-buttons .ud-btn { min-width: 280px; }
+
+/* Sub-panels (level select, powers, settings) */
+.ud-submenu {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(10,14,24,0.92), rgba(0,0,0,0.98));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 10; padding: 40px;
+  animation: ud-fade-in 0.3s ease;
+}
+.ud-submenu-title {
+  font-family: 'Cinzel', serif; font-size: 40px; color: var(--ud-gold);
+  margin-bottom: 32px; letter-spacing: 0.15em; text-transform: uppercase;
+  text-shadow: 0 0 24px rgba(216,176,106,0.5);
+}
+.ud-submenu-close {
+  position: absolute; top: 24px; right: 32px;
+  font-size: 32px; color: var(--ud-gold); cursor: pointer;
+  background: none; border: none; font-family: 'Cinzel', serif;
+  transition: transform 0.2s, color 0.2s;
+}
+.ud-submenu-close:hover { transform: scale(1.2) rotate(90deg); color: #fff; }
+
+/* Level select grid */
+.ud-level-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+  max-width: 900px;
+}
+.ud-level-card {
+  background: linear-gradient(180deg, rgba(30,40,60,0.9), rgba(10,14,24,0.95));
+  border: 2px solid var(--ud-border);
+  padding: 20px; cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  min-height: 140px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.ud-level-card:hover:not(.locked) {
+  transform: translateY(-4px);
+  border-color: var(--ud-gold);
+  box-shadow: 0 8px 24px rgba(216,176,106,0.3);
+}
+.ud-level-card.locked {
+  opacity: 0.4; cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+.ud-level-card-num {
+  font-family: 'Cinzel', serif; font-size: 14px; color: var(--ud-gold);
+  letter-spacing: 0.15em;
+}
+.ud-level-card-name {
+  font-family: 'Cinzel', serif; font-size: 18px; color: #fff;
+  margin-top: 8px; line-height: 1.2;
+}
+.ud-level-card-boss {
+  font-size: 13px; color: var(--ud-text); opacity: 0.7; margin-top: 8px;
+}
+.ud-level-card .ud-lock-icon {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-size: 36px; color: rgba(255,255,255,0.3);
+}
+
+/* Powers collection */
+.ud-powers-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  max-width: 1000px; max-height: 70vh; overflow-y: auto; padding: 8px;
+}
+.ud-power-card {
+  background: linear-gradient(180deg, rgba(30,40,60,0.9), rgba(10,14,24,0.95));
+  border: 2px solid var(--ud-border);
+  padding: 16px; cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.ud-power-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255,255,255,0.15);
+}
+.ud-power-card.locked { opacity: 0.4; cursor: not-allowed; }
+.ud-power-card.equipped { border-color: var(--ud-gold); box-shadow: 0 0 20px rgba(216,176,106,0.5); }
+.ud-power-card-name {
+  font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700;
+  margin-bottom: 4px;
+}
+.ud-power-card-element {
+  font-size: 12px; opacity: 0.8; margin-bottom: 12px;
+}
+.ud-power-card-moves {
+  font-size: 13px; line-height: 1.5;
+}
+.ud-power-card-move {
+  padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.ud-power-card-status {
+  position: absolute; top: 8px; right: 12px;
+  font-size: 11px; color: var(--ud-gold); font-weight: 700; letter-spacing: 0.1em;
+}
+
+/* Settings */
+.ud-settings {
+  display: flex; flex-direction: column; gap: 22px;
+  min-width: 420px;
+}
+.ud-setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px;
+}
+.ud-setting-label {
+  font-size: 18px; color: var(--ud-text); letter-spacing: 0.06em;
+  min-width: 140px;
+}
+.ud-slider {
+  flex: 1; -webkit-appearance: none; appearance: none;
+  height: 6px; background: rgba(255,255,255,0.15);
+  border-radius: 3px; outline: none;
+}
+.ud-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--ud-gold); cursor: pointer;
+  box-shadow: 0 0 10px rgba(216,176,106,0.6);
+}
+.ud-slider::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--ud-gold); cursor: pointer; border: none;
+}
+.ud-setting-value {
+  min-width: 50px; text-align: right; color: var(--ud-gold); font-weight: 600;
+}
+
+/* Credits */
+.ud-credits {
+  max-width: 600px; text-align: center; line-height: 1.8;
+  font-size: 16px;
+}
+.ud-credits h3 {
+  color: var(--ud-gold); font-size: 22px; margin-bottom: 12px;
+  letter-spacing: 0.1em;
+}
+.ud-credits p { margin-bottom: 8px; opacity: 0.9; }
+
+.ud-menu-footer {
+  position: absolute; bottom: 16px; left: 0; right: 0;
+  text-align: center; font-size: 12px; color: var(--ud-text); opacity: 0.5;
+  letter-spacing: 0.1em; z-index: 2;
+}

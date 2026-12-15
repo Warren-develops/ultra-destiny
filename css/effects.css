@@ -1,0 +1,102 @@
+/* effects.css — Transitions, glows, atmospheric overlays, screen flashes */
+/* Screen flash overlay (damage taken, ultimate charge) */
+.ud-screen-flash {
+  position: fixed; inset: 0;
+  background: rgba(255,40,40,0.0);
+  pointer-events: none;
+  z-index: 9000;
+  transition: background 0.1s ease;
+}
+.ud-screen-flash.hurt { background: rgba(216,40,48,0.35); }
+.ud-screen-flash.heal { background: rgba(80,200,120,0.25); }
+.ud-screen-flash.ult { background: rgba(255,255,255,0.5); }
+
+/* Vignette overlay for atmosphere */
+.ud-vignette {
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.5) 100%);
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Low-health red pulse */
+.ud-low-hp {
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(216,40,48,0.35) 100%);
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0;
+  animation: ud-low-hp-pulse 1.2s ease-in-out infinite;
+}
+@keyframes ud-low-hp-pulse { 0%,100% { opacity: 0.2;} 50% { opacity: 0.6;} }
+
+/* Phase change shockwave flash */
+.ud-phase-flash {
+  position: fixed; inset: 0;
+  background: rgba(255,255,255,0.6);
+  pointer-events: none;
+  z-index: 8000;
+  animation: ud-phase-flash 0.5s ease-out forwards;
+}
+@keyframes ud-phase-flash { from { opacity: 1;} to { opacity: 0;} }
+
+/* Title entrance */
+.ud-title-enter {
+  animation: ud-title-enter 1.2s cubic-bezier(0.2,0.8,0.2,1) forwards;
+}
+@keyframes ud-title-enter {
+  from { opacity: 0; transform: translateY(40px) scale(0.9); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* Menu button stagger */
+.ud-btn-stagger { animation: ud-btn-stagger 0.5s ease forwards; opacity: 0; }
+@keyframes ud-btn-stagger { to { opacity: 1; transform: translateY(0); } }
+
+/* Glowing border animation */
+.ud-glow-border {
+  animation: ud-glow-border 2s ease-in-out infinite;
+}
+@keyframes ud-glow-border {
+  0%,100% { box-shadow: 0 0 12px rgba(216,176,106,0.4); }
+  50% { box-shadow: 0 0 24px rgba(216,176,106,0.8); }
+}
+
+/* Floating animation for menu elements */
+.ud-float { animation: ud-float 3s ease-in-out infinite; }
+
+/* Energy charge ring (for ultimate cast) */
+.ud-charge-ring {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 200px; height: 200px;
+  border: 3px solid transparent;
+  border-top-color: var(--ud-gold);
+  border-right-color: var(--ud-gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 7000;
+  animation: ud-charge-spin 0.6s linear infinite;
+  box-shadow: 0 0 40px rgba(216,176,106,0.6);
+}
+@keyframes ud-charge-spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+/* Toast for ability unlock */
+.ud-unlock-toast {
+  position: fixed; top: 30%; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(40,30,10,0.95), rgba(10,8,4,0.98));
+  border: 2px solid var(--ud-gold);
+  padding: 20px 40px;
+  text-align: center;
+  z-index: 6000;
+  animation: ud-unlock-in 0.5s ease;
+  box-shadow: 0 0 40px rgba(216,176,106,0.6);
+}
+.ud-unlock-toast .ud-unlock-label {
+  font-family: 'Cinzel', serif; font-size: 12px; color: var(--ud-gold);
+  letter-spacing: 0.2em; margin-bottom: 6px;
+}
+.ud-unlock-toast .ud-unlock-name {
+  font-family: 'Cinzel', serif; font-size: 28px; color: #fff;
+  letter-spacing: 0.1em;
+}
+@keyframes ud-unlock-in { from { opacity: 0; transform: translate(-50%,-20px);} to { opacity: 1; transform: translate(-50%,0);} }
